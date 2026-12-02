@@ -10,6 +10,7 @@ export interface DeliveryRow {
   response: string;
   next: string;
   created: string;
+  canRedeliver: boolean;
 }
 
 const STATUSES: DeliveryStatus[] = ['pending', 'delivered', 'failed'];
@@ -43,5 +44,6 @@ export function toDeliveryRow(delivery: Delivery, labels: Record<string, string>
     response,
     next,
     created: formatAgo(delivery.createdAt, now),
+    canRedeliver: delivery.status === 'failed',
   };
 }
