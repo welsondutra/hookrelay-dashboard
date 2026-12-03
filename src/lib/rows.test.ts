@@ -45,6 +45,12 @@ describe('toDeliveryRow', () => {
     expect(toDeliveryRow(delivery({ lastStatusCode: null, lastError: null }), labels, now).response).toBe('–');
   });
 
+  it('offers redelivery only for failed deliveries', () => {
+    expect(toDeliveryRow(delivery({ status: 'failed', nextAttemptAt: null }), labels, now).canRedeliver).toBe(true);
+    expect(toDeliveryRow(delivery({ status: 'pending' }), labels, now).canRedeliver).toBe(false);
+    expect(toDeliveryRow(delivery({ status: 'delivered' }), labels, now).canRedeliver).toBe(false);
+  });
+
   it('labels deliveries whose endpoint was deleted', () => {
     expect(toDeliveryRow(delivery({ endpointId: 'gone' }), labels, now).endpoint).toBe('Deleted endpoint');
   });
