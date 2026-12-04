@@ -1,3 +1,5 @@
+import { Columns } from '@/components/Columns';
+import { EndpointForm } from '@/components/EndpointForm';
 import { EndpointsTable } from '@/components/EndpointsTable';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/State';
@@ -15,21 +17,26 @@ export default async function EndpointsPage() {
         title="Endpoints"
         subline={endpoints.ok ? `${formatCount(endpoints.data.length)} registered, ${formatCount(endpoints.data.filter((e) => e.enabled).length)} receiving events.` : undefined}
       />
-      {!endpoints.ok ? (
-        <ErrorState message={endpoints.error} />
-      ) : endpoints.data.length === 0 ? (
-        <EmptyState title="No endpoints yet" hint="Register a URL and hookrelay will deliver events to it." />
-      ) : (
-        <EndpointsTable
-          rows={endpoints.data.map((endpoint) => ({
-            id: endpoint.id,
-            url: endpoint.url,
-            description: endpoint.description,
-            enabled: endpoint.enabled,
-            created: formatAgo(endpoint.createdAt),
-          }))}
-        />
-      )}
+      <Columns>
+        <div>
+          {!endpoints.ok ? (
+            <ErrorState message={endpoints.error} />
+          ) : endpoints.data.length === 0 ? (
+            <EmptyState title="No endpoints yet" hint="Register a URL and hookrelay will deliver events to it." />
+          ) : (
+            <EndpointsTable
+              rows={endpoints.data.map((endpoint) => ({
+                id: endpoint.id,
+                url: endpoint.url,
+                description: endpoint.description,
+                enabled: endpoint.enabled,
+                created: formatAgo(endpoint.createdAt),
+              }))}
+            />
+          )}
+        </div>
+        <EndpointForm />
+      </Columns>
     </>
   );
 }
