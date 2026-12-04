@@ -23,6 +23,11 @@ describe('request', () => {
     expect(await request('/health')).toEqual({ ok: false, error: 'The API answered with HTTP 503' });
   });
 
+  it('prefers the validation message the API sends', async () => {
+    mockFetch({ ok: false, status: 400, json: async () => ({ message: ['url must be a URL address'] }) });
+    expect(await request('/endpoints')).toEqual({ ok: false, error: 'url must be a URL address' });
+  });
+
   it('turns a network failure into an error value instead of throwing', async () => {
     mockFetch(new Error('ECONNREFUSED'));
     const result = await request('/health');
