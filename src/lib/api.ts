@@ -14,12 +14,24 @@ export function apiUrl(path: string): string {
   return `${BASE_URL.replace(/\/$/, '')}${path}`;
 }
 
+/** Prefers the API's own validation message over a bare status code. */
+async function describeFailure(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: string | string[] };
+    const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+    if (message) return message;
+  } catch {
+    // the body was not JSON, fall through to the status code
+  }
+  return `The API answered with HTTP ${response.status}`;
+}
+
 /** Calls the hookrelay API and turns every failure into a value, so pages can render an honest error state. */
 export async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
   try {
     const response = await fetch(apiUrl(path), { cache: 'no-store', ...init });
     if (!response.ok) {
-      return { ok: false, error: `The API answered with HTTP ${response.status}` };
+      return { ok: false, error: await describeFailure(response) };
     }
     if (response.status === 204) return { ok: true, data: undefined as T };
     return { ok: true, data: (await response.json()) as T };
