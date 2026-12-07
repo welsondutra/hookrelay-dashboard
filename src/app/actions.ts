@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createEndpoint, redeliver } from '@/lib/api';
+import { createEndpoint, deleteEndpoint, redeliver, updateEndpoint } from '@/lib/api';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -24,4 +24,17 @@ export async function createEndpointAction(_previous: CreateEndpointState, formD
 
   revalidatePath('/endpoints');
   return { ok: true, url: result.data.url, secret: result.data.secret };
+}
+
+export async function setEndpointEnabledAction(id: string, enabled: boolean): Promise<ActionResult> {
+  const result = await updateEndpoint(id, { enabled });
+  revalidatePath('/endpoints');
+  return result.ok ? { ok: true } : { ok: false, error: result.error };
+}
+
+export async function deleteEndpointAction(id: string): Promise<ActionResult> {
+  const result = await deleteEndpoint(id);
+  revalidatePath('/endpoints');
+  revalidatePath('/deliveries');
+  return result.ok ? { ok: true } : { ok: false, error: result.error };
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Table, Td, Th, Tr, Wrap } from '@/components/DataTable/styles';
+import { EndpointActions } from '@/components/EndpointActions';
 import { Name, Note, State } from './styles';
 
 export interface EndpointRow {
@@ -20,6 +21,7 @@ export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
             <Th>Endpoint</Th>
             <Th>State</Th>
             <Th $numeric>Created</Th>
+            <Th $numeric><span className="sr-only">Actions</span></Th>
           </tr>
         </thead>
         <tbody>
@@ -31,6 +33,7 @@ export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
               </Td>
               <Td><State $on={row.enabled}>{row.enabled ? 'Enabled' : 'Paused'}</State></Td>
               <Td $numeric $muted>{row.created}</Td>
+              <Td $numeric><EndpointActions id={row.id} enabled={row.enabled} /></Td>
             </Tr>
           ))}
         </tbody>
