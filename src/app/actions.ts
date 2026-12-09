@@ -1,7 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createEndpoint, deleteEndpoint, redeliver, updateEndpoint } from '@/lib/api';
+import { createEndpoint, deleteEndpoint, redeliver, sendEvent, updateEndpoint } from '@/lib/api';
+import { parsePayload } from '@/lib/payload';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -37,4 +38,21 @@ export async function deleteEndpointAction(id: string): Promise<ActionResult> {
   revalidatePath('/endpoints');
   revalidatePath('/deliveries');
   return result.ok ? { ok: true } : { ok: false, error: result.error };
+}
+
+export type SendEventState = { ok: true; type: string; deliveries: number } | { ok: false; error: string } | null;
+
+export async function sendEventAction(_previous: SendEventState, formData: FormData): Promise<SendEventState> {
+  const type = String(formData.get('type') ?? '').trim();
+  if (!type) return { ok: false, error: 'Enter an event type, for example order.created.' };
+
+  const payload = parsePayload(String(formData.get('payload') ?? ''));
+  if (!payload.ok) return { ok: false, error: payload.error };
+
+  const result = await sendEvent({ type, payload: payload.value });
+  if (!result.ok) return { ok: false, error: result.error };
+
+  revalidatePath('/deliveries');
+  revalidatePath('/');
+  return { ok: true, type: result.data.type, deliveries: result.data.deliveries };
 }
