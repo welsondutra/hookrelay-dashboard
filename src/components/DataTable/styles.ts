@@ -13,7 +13,10 @@ export const Table = styled.table`
   font-size: ${({ theme }) => theme.font.body};
 `;
 
-export const Th = styled.th<{ $numeric?: boolean }>`
+/** Secondary columns drop out below a breakpoint so the table fits the screen instead of scrolling. */
+const hideBelow = (width?: number) => (width ? `@media (max-width: ${width}px) { display: none; }` : '');
+
+export const Th = styled.th<{ $numeric?: boolean; $hideBelow?: number }>`
   height: 36px;
   padding: 0 16px;
   text-align: ${({ $numeric }) => ($numeric ? 'right' : 'left')};
@@ -22,9 +25,11 @@ export const Th = styled.th<{ $numeric?: boolean }>`
   font-weight: 400;
   white-space: nowrap;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  ${({ $hideBelow }) => hideBelow($hideBelow)}
+  @media (max-width: 900px) { padding: 0 10px; }
 `;
 
-export const Td = styled.td<{ $numeric?: boolean; $mono?: boolean; $muted?: boolean }>`
+export const Td = styled.td<{ $numeric?: boolean; $mono?: boolean; $muted?: boolean; $hideBelow?: number }>`
   height: ${({ theme }) => theme.size.row};
   padding: 0 16px;
   text-align: ${({ $numeric }) => ($numeric ? 'right' : 'left')};
@@ -33,6 +38,8 @@ export const Td = styled.td<{ $numeric?: boolean; $mono?: boolean; $muted?: bool
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   border-bottom: 1px solid ${({ theme }) => theme.colors.rule};
+  ${({ $hideBelow }) => hideBelow($hideBelow)}
+  @media (max-width: 900px) { padding: 0 10px; }
 `;
 
 export const Tr = styled.tr`
@@ -41,7 +48,7 @@ export const Tr = styled.tr`
 
 export const Truncate = styled.span`
   display: block;
-  max-width: 320px;
+  max-width: min(320px, 28vw);
   overflow: hidden;
   text-overflow: ellipsis;
 `;

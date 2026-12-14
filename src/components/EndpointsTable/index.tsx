@@ -20,7 +20,7 @@ export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
           <tr>
             <Th>Endpoint</Th>
             <Th>State</Th>
-            <Th $numeric>Created</Th>
+            <Th $numeric $hideBelow={900}>Created</Th>
             <Th $numeric><span className="sr-only">Actions</span></Th>
           </tr>
         </thead>
@@ -32,7 +32,7 @@ export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
                 {row.description && <Note>{row.description}</Note>}
               </Td>
               <Td><State $on={row.enabled}>{row.enabled ? 'Enabled' : 'Paused'}</State></Td>
-              <Td $numeric $muted>{row.created}</Td>
+              <Td $numeric $hideBelow={900} $muted>{row.created}</Td>
               <Td $numeric><EndpointActions id={row.id} enabled={row.enabled} /></Td>
             </Tr>
           ))}
