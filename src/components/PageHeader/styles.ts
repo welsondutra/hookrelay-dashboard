@@ -26,3 +26,10 @@ export const Actions = styled.div`
   gap: 8px;
   flex: none;
 `;
+
+export const SectionTitle = styled.h2`
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: ${({ theme }) => theme.colors.muted};
+`;

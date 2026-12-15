@@ -1,7 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Actions, Header, Subline, Title } from './styles';
+import { Actions, Header, SectionTitle as StyledSectionTitle, Subline, Title } from './styles';
+
+export const SectionTitle = StyledSectionTitle;
 
 interface PageHeaderProps {
   title: string;

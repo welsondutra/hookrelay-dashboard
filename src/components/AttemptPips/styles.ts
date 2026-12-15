@@ -12,6 +12,6 @@ export const Pip = styled.span<{ $state: PipState }>`
   height: 12px;
   border-radius: 1px;
   background: ${({ $state, theme }) =>
-    $state === 'used' ? theme.colors.text : $state === 'failed' ? theme.colors.negative : theme.colors.control};
+    $state === 'used' ? theme.colors.accent : $state === 'failed' ? theme.colors.negative : theme.colors.control};
   opacity: ${({ $state }) => ($state === 'empty' ? 0.45 : 1)};
 `;
