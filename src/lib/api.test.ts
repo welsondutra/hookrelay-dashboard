@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getDeliveries, request } from './api';
+import { getDeliveries, getDelivery, getDeliveryAttempts, getEvent, request } from './api';
 
 function mockFetch(response: Partial<Response> | Error) {
   const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => {
@@ -51,5 +51,32 @@ describe('getDeliveries', () => {
     const fetchMock = mockFetch({ ok: true, status: 200, json: async () => [] });
     await getDeliveries();
     expect(String(fetchMock.mock.calls[0][0]).endsWith('/deliveries')).toBe(true);
+  });
+});
+
+describe('getDeliveries with an endpoint', () => {
+  it('sends the endpoint id next to the status', async () => {
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => [] });
+    await getDeliveries({ status: 'pending', endpointId: 'abc' });
+    expect(fetchMock.mock.calls[0][0]).toContain('/deliveries?status=pending&endpointId=abc');
+  });
+});
+
+describe('lookups by id', () => {
+  it('reads one delivery, its attempts and its event from the right paths', async () => {
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => ({}) });
+    await getDelivery('d1');
+    await getDeliveryAttempts('d1');
+    await getEvent('e1');
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls[0].endsWith('/deliveries/d1')).toBe(true);
+    expect(urls[1].endsWith('/deliveries/d1/attempts')).toBe(true);
+    expect(urls[2].endsWith('/events/e1')).toBe(true);
+  });
+
+  it('encodes ids so they cannot change the path', async () => {
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => ({}) });
+    await getDelivery('../health');
+    expect(String(fetchMock.mock.calls[0][0]).endsWith('/deliveries/..%2Fhealth')).toBe(true);
   });
 });
