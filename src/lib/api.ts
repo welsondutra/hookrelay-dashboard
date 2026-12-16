@@ -1,4 +1,4 @@
-import type { CreatedEndpoint, Delivery, DeliveryStatus, Endpoint, IngestedEvent } from './types';
+import type { CreatedEndpoint, Delivery, DeliveryAttempt, DeliveryStatus, Endpoint, EventRecord, IngestedEvent } from './types';
 
 const BASE_URL = process.env.HOOKRELAY_API_URL ?? 'http://localhost:3000';
 
@@ -58,6 +58,13 @@ export function getDeliveries(filters: DeliveryFilters = {}) {
   const suffix = query.size > 0 ? `?${query}` : '';
   return request<Delivery[]>(`/deliveries${suffix}`);
 }
+
+export const getDelivery = (id: string) => request<Delivery>(`/deliveries/${encodeURIComponent(id)}`);
+
+export const getDeliveryAttempts = (id: string) =>
+  request<DeliveryAttempt[]>(`/deliveries/${encodeURIComponent(id)}/attempts`);
+
+export const getEvent = (id: string) => request<EventRecord>(`/events/${encodeURIComponent(id)}`);
 
 export const redeliver = (id: string) => request<Delivery>(`/deliveries/${id}/redeliver`, { method: 'POST' });
 

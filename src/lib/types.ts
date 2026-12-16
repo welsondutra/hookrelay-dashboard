@@ -33,3 +33,22 @@ export interface IngestedEvent {
   type: string;
   deliveries: number;
 }
+
+/** One request made for a delivery, oldest first when listed. */
+export interface DeliveryAttempt {
+  id: string;
+  deliveryId: string;
+  attemptNumber: number;
+  succeeded: boolean;
+  statusCode: number | null;
+  error: string | null;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface EventRecord {
+  id: string;
+  type: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+}
