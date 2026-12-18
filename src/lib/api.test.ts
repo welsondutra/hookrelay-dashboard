@@ -80,3 +80,16 @@ describe('lookups by id', () => {
     expect(String(fetchMock.mock.calls[0][0]).endsWith('/deliveries/..%2Fhealth')).toBe(true);
   });
 });
+
+describe('failure status', () => {
+  it('tells a missing record apart from other failures', async () => {
+    mockFetch({ ok: false, status: 404, json: async () => ({ message: 'Delivery x not found' }) });
+    expect(await getDelivery('x')).toEqual({ ok: false, error: 'Delivery x not found', status: 404 });
+  });
+
+  it('has no status when the API cannot be reached', async () => {
+    mockFetch(new Error('ECONNREFUSED'));
+    const result = await getDelivery('x');
+    expect(result.ok === false && result.status).toBeUndefined();
+  });
+});
