@@ -8,7 +8,8 @@ export interface Health {
   uptimeSeconds: number;
 }
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
+/** `status` is the HTTP status of a failed answer, and is missing when the API could not be reached. */
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string; status?: number };
 
 export function apiUrl(path: string): string {
   return `${BASE_URL.replace(/\/$/, '')}${path}`;
@@ -31,7 +32,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<ApiR
   try {
     const response = await fetch(apiUrl(path), { cache: 'no-store', ...init });
     if (!response.ok) {
-      return { ok: false, error: await describeFailure(response) };
+      return { ok: false, error: await describeFailure(response), status: response.status };
     }
     if (response.status === 204) return { ok: true, data: undefined as T };
     return { ok: true, data: (await response.json()) as T };

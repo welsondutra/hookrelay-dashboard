@@ -20,12 +20,12 @@ describe('request', () => {
 
   it('turns a non-2xx answer into an error value', async () => {
     mockFetch({ ok: false, status: 503 });
-    expect(await request('/health')).toEqual({ ok: false, error: 'The API answered with HTTP 503' });
+    expect(await request('/health')).toEqual({ ok: false, error: 'The API answered with HTTP 503', status: 503 });
   });
 
   it('prefers the validation message the API sends', async () => {
     mockFetch({ ok: false, status: 400, json: async () => ({ message: ['url must be a URL address'] }) });
-    expect(await request('/endpoints')).toEqual({ ok: false, error: 'url must be a URL address' });
+    expect(await request('/endpoints')).toEqual({ ok: false, error: 'url must be a URL address', status: 400 });
   });
 
   it('turns a network failure into an error value instead of throwing', async () => {
