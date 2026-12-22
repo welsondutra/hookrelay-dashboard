@@ -1,8 +1,10 @@
 import { DeliveriesTable } from '@/components/DeliveriesTable';
+import { EndpointFilter } from '@/components/EndpointFilter';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/State';
 import { Tabs } from '@/components/Tabs';
 import { getDeliveries, getEndpoints } from '@/lib/api';
+import { deliveriesHref, parseEndpointId } from '@/lib/filters';
 import { formatCount } from '@/lib/format';
 import { endpointLabels, parseStatus, toDeliveryRow } from '@/lib/rows';
 
@@ -15,13 +17,15 @@ const FILTERS = [
   { label: 'Failed', value: 'failed' },
 ] as const;
 
-export default async function DeliveriesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const status = parseStatus((await searchParams).status);
-  const [deliveries, endpoints] = await Promise.all([getDeliveries({ status, limit: 100 }), getEndpoints()]);
+export default async function DeliveriesPage({ searchParams }: { searchParams: Promise<{ status?: string; endpointId?: string }> }) {
+  const params = await searchParams;
+  const status = parseStatus(params.status);
+  const endpointId = parseEndpointId(params.endpointId);
+  const [deliveries, endpoints] = await Promise.all([getDeliveries({ status, endpointId, limit: 100 }), getEndpoints()]);
 
   const tabs = FILTERS.map((filter) => ({
     label: filter.label,
-    href: filter.value ? `/deliveries?status=${filter.value}` : '/deliveries',
+    href: deliveriesHref({ status: filter.value, endpointId }),
     active: filter.value === status,
   }));
 
@@ -32,6 +36,15 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
         subline={deliveries.ok ? `Showing the latest ${formatCount(deliveries.data.length)}.` : undefined}
       />
       <Tabs items={tabs} label="Filter by status" />
+      {endpoints.ok && endpoints.data.length > 0 && (
+        <div style={{ marginBottom: 16 }}>
+          <EndpointFilter
+            endpoints={endpoints.data.map((endpoint) => ({ id: endpoint.id, label: endpointLabels(endpoints.data)[endpoint.id] }))}
+            selected={endpointId}
+            status={status}
+          />
+        </div>
+      )}
       {!deliveries.ok ? (
         <ErrorState message={deliveries.error} />
       ) : deliveries.data.length === 0 ? (
