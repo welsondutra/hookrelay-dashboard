@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeUrl, formatAgo, formatCount, formatDateTime, formatDuration, formatUntil, orDash, shortId } from './format';
+import { describeUrl, formatAgo, formatCount, formatDateTime, formatDuration, formatMs, formatUntil, orDash, shortId } from './format';
 
 describe('format', () => {
   it('adds thousands separators to counts', () => {
@@ -44,5 +44,17 @@ describe('format', () => {
     expect(describeUrl('https://api.example.com/hooks/orders')).toBe('api.example.com/hooks/orders');
     expect(describeUrl('http://localhost:9000/')).toBe('localhost:9000');
     expect(describeUrl('not a url')).toBe('not a url');
+  });
+});
+
+describe('formatMs', () => {
+  it('prints short requests in milliseconds', () => {
+    expect(formatMs(84)).toBe('84 ms');
+    expect(formatMs(999)).toBe('999 ms');
+  });
+
+  it('switches to seconds from one second on', () => {
+    expect(formatMs(1000)).toBe('1.0 s');
+    expect(formatMs(1250)).toBe('1.3 s');
   });
 });
