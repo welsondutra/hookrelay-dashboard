@@ -1,7 +1,7 @@
 'use client';
 
 import { AttemptPips } from '@/components/AttemptPips';
-import { Table, Td, Th, Tr, Truncate, Wrap } from '@/components/DataTable/styles';
+import { RowLink, Table, Td, Th, Tr, Truncate, Wrap } from '@/components/DataTable/styles';
 import { RedeliverButton } from '@/components/RedeliverButton';
 import { StatusPill } from '@/components/StatusPill';
 import type { DeliveryRow } from '@/lib/rows';
@@ -26,7 +26,11 @@ export function DeliveriesTable({ rows }: { rows: DeliveryRow[] }) {
           {rows.map((row) => (
             <Tr key={row.id}>
               <Td $mono $hideBelow={640} title={row.id}>{row.shortId}</Td>
-              <Td><Truncate>{row.endpoint}</Truncate></Td>
+              <Td>
+                <Truncate>
+                  <RowLink href={`/deliveries/${row.id}`} title={`Open delivery ${row.shortId}`}>{row.endpoint}</RowLink>
+                </Truncate>
+              </Td>
               <Td><StatusPill status={row.status} /></Td>
               <Td $hideBelow={640}><AttemptPips attempts={row.attempts} status={row.status} /></Td>
               <Td $numeric $mono $hideBelow={900} $muted={row.response === '–'}>{row.response}</Td>

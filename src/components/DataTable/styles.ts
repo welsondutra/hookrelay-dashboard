@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import styled from 'styled-components';
 
 export const Wrap = styled.div`
@@ -51,4 +52,12 @@ export const Truncate = styled.span`
   max-width: min(320px, 28vw);
   overflow: hidden;
   text-overflow: ellipsis;
+`;
+
+/** A cell link looks like text until it is hovered, the accent line keeps to the selection rule. */
+export const RowLink = styled(Link)`
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; text-decoration-color: ${({ theme }) => theme.colors.accent}; text-underline-offset: 3px; }
 `;
