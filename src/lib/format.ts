@@ -57,3 +57,8 @@ export function describeUrl(url: string): string {
     return url;
   }
 }
+
+/** 84 -> "84 ms", 1250 -> "1.3 s". Request durations. */
+export function formatMs(ms: number): string {
+  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+}
