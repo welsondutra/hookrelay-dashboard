@@ -13,3 +13,11 @@ export function parsePayload(text: string): ParsedPayload {
   }
   return { ok: true, value: value as Record<string, unknown> };
 }
+
+const MAX_PREVIEW = 4000;
+
+/** Pretty JSON for reading. A very large payload is cut so the page stays light, and the cut is reported. */
+export function formatPayload(payload: Record<string, unknown>): { text: string; truncated: boolean } {
+  const text = JSON.stringify(payload, null, 2);
+  return text.length > MAX_PREVIEW ? { text: `${text.slice(0, MAX_PREVIEW)}\n…`, truncated: true } : { text, truncated: false };
+}

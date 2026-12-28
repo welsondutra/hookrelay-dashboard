@@ -2,11 +2,12 @@ import { notFound } from 'next/navigation';
 import { AttemptHistory } from '@/components/AttemptHistory';
 import { LinkButton } from '@/components/Button/LinkButton';
 import { Facts } from '@/components/Facts';
+import { PayloadView } from '@/components/PayloadView';
 import { RedeliverButton } from '@/components/RedeliverButton';
 import { PageHeader, SectionTitle } from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/State';
 import { StatusPill } from '@/components/StatusPill';
-import { getDelivery, getDeliveryAttempts, getEndpoints } from '@/lib/api';
+import { getDelivery, getDeliveryAttempts, getEndpoints, getEvent } from '@/lib/api';
 import { toAttemptRows } from '@/lib/history';
 import { endpointLabels, toDeliveryRow } from '@/lib/rows';
 
@@ -26,6 +27,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
     );
   }
 
+  const event = await getEvent(delivery.data.eventId);
   const labels = endpoints.ok ? endpointLabels(endpoints.data) : {};
   const row = toDeliveryRow(delivery.data, labels);
 
@@ -45,6 +47,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
         items={[
           { label: 'Delivery', value: delivery.data.id, mono: true },
           { label: 'Event', value: delivery.data.eventId, mono: true },
+          { label: 'Event type', value: event.ok ? event.data.type : '–', mono: true },
           { label: 'Endpoint', value: row.endpoint },
           { label: 'Attempts', value: String(row.attempts), mono: true },
           { label: 'Last response', value: row.response, mono: true },
@@ -62,6 +65,10 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
         ) : (
           <AttemptHistory rows={toAttemptRows(attempts.data)} />
         )}
+      </section>
+      <section style={{ marginTop: 24 }}>
+        <SectionTitle>Event payload</SectionTitle>
+        {event.ok ? <PayloadView payload={event.data.payload} /> : <ErrorState message={event.error} />}
       </section>
     </>
   );
