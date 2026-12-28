@@ -9,6 +9,7 @@ export type ActionResult = { ok: true } | { ok: false; error: string };
 export async function redeliverAction(id: string): Promise<ActionResult> {
   const result = await redeliver(id);
   revalidatePath('/deliveries');
+  revalidatePath(`/deliveries/${id}`);
   revalidatePath('/');
   return result.ok ? { ok: true } : { ok: false, error: result.error };
 }

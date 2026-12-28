@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { AttemptHistory } from '@/components/AttemptHistory';
 import { LinkButton } from '@/components/Button/LinkButton';
 import { Facts } from '@/components/Facts';
+import { RedeliverButton } from '@/components/RedeliverButton';
 import { PageHeader, SectionTitle } from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/State';
 import { StatusPill } from '@/components/StatusPill';
@@ -33,7 +34,12 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
       <PageHeader
         title={`Delivery ${row.shortId}`}
         subline={<StatusPill status={row.status} />}
-        actions={<LinkButton href="/deliveries">All deliveries</LinkButton>}
+        actions={
+          <span style={{ display: 'inline-flex', gap: 8 }}>
+            {row.canRedeliver && <RedeliverButton id={row.id} />}
+            <LinkButton href="/deliveries">All deliveries</LinkButton>
+          </span>
+        }
       />
       <Facts
         items={[
