@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePayload } from './payload';
+import { formatPayload, parsePayload } from './payload';
 
 describe('parsePayload', () => {
   it('accepts a JSON object', () => {
@@ -14,5 +14,18 @@ describe('parsePayload', () => {
     for (const text of ['[1, 2]', '"text"', '42', 'null']) {
       expect(parsePayload(text).ok).toBe(false);
     }
+  });
+});
+
+describe('formatPayload', () => {
+  it('indents the JSON for reading', () => {
+    expect(formatPayload({ id: 42 })).toEqual({ text: '{\n  "id": 42\n}', truncated: false });
+  });
+
+  it('cuts a very large payload and says so', () => {
+    const result = formatPayload({ blob: 'x'.repeat(10000) });
+    expect(result.truncated).toBe(true);
+    expect(result.text.length).toBeLessThan(4100);
+    expect(result.text.endsWith('…')).toBe(true);
   });
 });
