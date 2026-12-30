@@ -1,4 +1,5 @@
 import { LinkButton } from '@/components/Button/LinkButton';
+import { AutoRefresh } from '@/components/AutoRefresh';
 import { DeliveriesTable } from '@/components/DeliveriesTable';
 import { EndpointFilter } from '@/components/EndpointFilter';
 import { PageHeader } from '@/components/PageHeader';
@@ -7,6 +8,7 @@ import { Tabs } from '@/components/Tabs';
 import { getDeliveries, getEndpoints } from '@/lib/api';
 import { deliveriesHref, parseEndpointId } from '@/lib/filters';
 import { formatCount } from '@/lib/format';
+import { hasPending } from '@/lib/refresh';
 import { endpointLabels, parseStatus, toDeliveryRow } from '@/lib/rows';
 
 export const metadata = { title: 'Deliveries' };
@@ -49,6 +51,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
         }
       />
       <Tabs items={tabs} label="Filter by status" />
+      <AutoRefresh active={deliveries.ok && hasPending(deliveries.data.map((delivery) => delivery.status))} />
       {endpoints.ok && endpoints.data.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <EndpointFilter

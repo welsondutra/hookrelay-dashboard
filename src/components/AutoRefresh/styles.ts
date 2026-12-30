@@ -6,7 +6,8 @@ const pulse = keyframes`
 `;
 
 export const Label = styled.span`
-  display: inline-flex;
+  display: flex;
+  margin-bottom: 12px;
   align-items: center;
   gap: 8px;
   color: ${({ theme }) => theme.colors.muted};

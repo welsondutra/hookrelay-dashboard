@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { AutoRefresh } from '@/components/AutoRefresh';
 import { AttemptHistory } from '@/components/AttemptHistory';
 import { LinkButton } from '@/components/Button/LinkButton';
 import { Facts } from '@/components/Facts';
@@ -8,6 +9,7 @@ import { PageHeader, SectionTitle } from '@/components/PageHeader';
 import { EmptyState, ErrorState } from '@/components/State';
 import { StatusPill } from '@/components/StatusPill';
 import { getDelivery, getDeliveryAttempts, getEndpoints, getEvent } from '@/lib/api';
+import { hasPending } from '@/lib/refresh';
 import { toAttemptRows } from '@/lib/history';
 import { endpointLabels, toDeliveryRow } from '@/lib/rows';
 
@@ -43,6 +45,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
           </span>
         }
       />
+      <AutoRefresh active={hasPending([row.status])} />
       <Facts
         items={[
           { label: 'Delivery', value: delivery.data.id, mono: true },
