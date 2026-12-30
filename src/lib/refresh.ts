@@ -7,3 +7,8 @@ export const REFRESH_MS = 5000;
 export function hasPending(statuses: DeliveryStatus[]): boolean {
   return statuses.includes('pending');
 }
+
+/** A hidden tab has nobody watching, so it does not poll. */
+export function shouldPoll(active: boolean, hidden: boolean): boolean {
+  return active && !hidden;
+}
