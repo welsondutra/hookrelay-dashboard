@@ -5,6 +5,10 @@ export interface Endpoint {
   url: string;
   description: string | null;
   enabled: boolean;
+  /** Failed deliveries in a row since the last success, reset when the endpoint is re-enabled. */
+  consecutiveFailures: number;
+  /** Set when hookrelay switched the endpoint off by itself, null when it was paused by hand. */
+  disabledReason: string | null;
   createdAt: string;
   updatedAt: string;
 }

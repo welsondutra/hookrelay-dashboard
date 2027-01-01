@@ -10,7 +10,7 @@ function delivery(id: string, endpointId: string, status: Delivery['status']): D
 }
 
 function endpoint(id: string, url: string): Endpoint {
-  return { id, url, description: null, enabled: true, createdAt: '', updatedAt: '' };
+  return { id, url, description: null, enabled: true, consecutiveFailures: 0, disabledReason: null, createdAt: '', updatedAt: '' };
 }
 
 describe('successRate', () => {

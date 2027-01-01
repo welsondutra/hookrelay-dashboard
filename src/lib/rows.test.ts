@@ -22,7 +22,7 @@ function delivery(overrides: Partial<Delivery> = {}): Delivery {
 }
 
 const labels = endpointLabels([
-  { id: 'endpoint-1', url: 'https://api.example.com/hooks', description: null, enabled: true, createdAt: '', updatedAt: '' } satisfies Endpoint,
+  { id: 'endpoint-1', url: 'https://api.example.com/hooks', description: null, enabled: true, consecutiveFailures: 0, disabledReason: null, createdAt: '', updatedAt: '' } satisfies Endpoint,
 ]);
 
 describe('toDeliveryRow', () => {
