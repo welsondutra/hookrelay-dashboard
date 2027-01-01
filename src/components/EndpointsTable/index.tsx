@@ -2,15 +2,8 @@
 
 import { Table, Td, Th, Tr, Wrap } from '@/components/DataTable/styles';
 import { EndpointActions } from '@/components/EndpointActions';
+import type { EndpointRow } from '@/lib/endpoints';
 import { Name, Note, State } from './styles';
-
-export interface EndpointRow {
-  id: string;
-  url: string;
-  description: string | null;
-  enabled: boolean;
-  created: string;
-}
 
 export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
   return (
