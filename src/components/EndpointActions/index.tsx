@@ -7,9 +7,11 @@ import { Button } from '@/components/Button';
 interface EndpointActionsProps {
   id: string;
   enabled: boolean;
+  /** True when hookrelay switched the endpoint off by itself after repeated failures. */
+  disabledByFailures?: boolean;
 }
 
-export function EndpointActions({ id, enabled }: EndpointActionsProps) {
+export function EndpointActions({ id, enabled, disabledByFailures = false }: EndpointActionsProps) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
 
@@ -19,8 +21,9 @@ export function EndpointActions({ id, enabled }: EndpointActionsProps) {
         type="button"
         disabled={pending}
         onClick={() => startTransition(async () => void (await setEndpointEnabledAction(id, !enabled)))}
+        title={disabledByFailures ? 'Starts again with a clean failure count' : undefined}
       >
-        {enabled ? 'Pause' : 'Resume'}
+        {enabled ? 'Pause' : disabledByFailures ? 'Re-enable' : 'Resume'}
       </Button>
       <Button
         type="button"
