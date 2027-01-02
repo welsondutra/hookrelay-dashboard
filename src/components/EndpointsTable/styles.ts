@@ -15,14 +15,16 @@ export const Note = styled.span`
   font-size: ${({ theme }) => theme.font.small};
 `;
 
-export const State = styled.span<{ $on: boolean }>`
+const TONES = { active: 'positive', paused: 'neutral', disabled: 'negative' } as const;
+
+export const State = styled.span<{ $kind: keyof typeof TONES }>`
   display: inline-flex;
   align-items: center;
   height: 20px;
   padding: 0 9px;
   border-radius: ${({ theme }) => theme.radius.control};
-  background: ${({ $on, theme }) => ($on ? theme.colors.pill.positive.bg : theme.colors.pill.neutral.bg)};
-  color: ${({ $on, theme }) => ($on ? theme.colors.pill.positive.ink : theme.colors.pill.neutral.ink)};
+  background: ${({ $kind, theme }) => theme.colors.pill[TONES[$kind]].bg};
+  color: ${({ $kind, theme }) => theme.colors.pill[TONES[$kind]].ink};
   font-size: 12px;
   font-weight: 500;
 `;

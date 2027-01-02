@@ -24,7 +24,10 @@ export function EndpointsTable({ rows }: { rows: EndpointRow[] }) {
                 <Name title={row.url}>{row.url}</Name>
                 {row.description && <Note>{row.description}</Note>}
               </Td>
-              <Td><State $on={row.enabled}>{row.enabled ? 'Enabled' : 'Paused'}</State></Td>
+              <Td>
+                <State $kind={row.state.kind}>{row.state.label}</State>
+                {row.state.detail && <Note title={row.state.detail}>{row.state.detail}</Note>}
+              </Td>
               <Td $numeric $hideBelow={900} $muted>{row.created}</Td>
               <Td $numeric><EndpointActions id={row.id} enabled={row.enabled} /></Td>
             </Tr>
